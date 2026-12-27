@@ -8,6 +8,28 @@ static void nullBlock(MemoryBlock *block)
 	block->n = NULL;
 }
 
+
+static unsigned int roundSize(unsigned int size){
+	
+	unsigned int x=0;
+
+		// impl
+		//
+
+	return x;	
+
+
+}
+
+
+static void splitBlock(MemoryBlock* block){
+
+
+
+
+}
+
+
 extern void *myalloc(unsigned int sz)
 {
 	// check requested size != 0 and < RESERVED_MEMORY_SIZE
@@ -16,14 +38,14 @@ extern void *myalloc(unsigned int sz)
 	{
 		block->status = 1;
 		block->allocated = 1;
-		block->size = sz;
+		block->size = roundSize(sz);
 		block->base_address = (char *)absoluteBase + HEADER_SIZE;
 		block->n = NULL;
 		memset(block->base_address, 0, sz);
 		init = false;
 		return block->base_address;
 	}
-
+	
 	while (true)
 	{
 		// checking if any freed block is available
@@ -68,22 +90,58 @@ int main(void)
 {
 	absoluteBase = mmap(NULL, RESERVED_MEMORY_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 
-	int *p1 = (int *)myalloc(16);
+	char *sec1 = (char *)myalloc(16);
+	char *sec2 = (char *)myalloc(32);
+	int *pin1 = (int *)myalloc(4);
+	int *pin2 = (int *)myalloc(4);
 
-	int *p2 = (int *)myalloc(32);
+	*pin2 = 12345;
+	*pin1 = 67890;
 
-	printf("p1: %lu\n", p1);
+	strcpy(sec1, "mysec");
+	strcpy(sec2, "gazaze!");
 
-	printf("p2: %lu\n", p2);
+	myfree(pin1);
 
-	*p1 = 86;
-	*p2 = 45;
-	printf("p1 value: %i ---- p2 value: %i\n", *p1, *p2);
+	MemoryBlock *base = (MemoryBlock *)absoluteBase;
+		
+	printf("CASE 1:---------------------\n");
+	
+	while (base != NULL)
+	{
+		printf("-----------------------------------------------\n");
+		printf("Block: \n");
+		printf("status: %i\n", base->status);
+		printf("allocated status: %i\n", base->allocated);
+		printf("size: %i\n", base->size);
+		printf("base address: 0x%x\n", base->base_address);
 
-	myfree(p1);
-	myfree(p2);
+		base = base->n;
+	}
 
-	printf("p1 value: %i ---- p2 value: %i\n", *p1, *p2);
+	int* test=(int*)myalloc(8);
+	*test=5;
+
+	printf("CASE 2:-----------------------------\n");
+		
+
+	base=(MemoryBlock*)absoluteBase;
+	
+	while (base != NULL)
+	{
+		printf("-----------------------------------------------\n");
+		printf("Block: \n");
+		printf("status: %i\n", base->status);
+		printf("allocated status: %i\n", base->allocated);
+		printf("size: %i\n", base->size);
+		printf("base address: 0x%x\n", base->base_address);
+
+		base = base->n;
+	}
+	
+
+
+
 
 	return 0;
 }
