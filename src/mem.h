@@ -4,13 +4,16 @@
 #include <stdint.h>
 #include <sys/mman.h>
 
+
+
 typedef struct MemoryBlock
 {
     uint8_t status; // 1 = allocated, 0 = freed
-    uint8_t allocated;
     unsigned int size; // raw size
     char *base_address;
     struct MemoryBlock *n;
+    struct MemoryBlock *p;
+    int adjacentFreeSize; // if not adjacent free == -1 
     int refC;
 } MemoryBlock;
 

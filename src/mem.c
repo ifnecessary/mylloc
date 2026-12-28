@@ -10,13 +10,12 @@ static void nullBlock(MemoryBlock *block)
 
 
 static unsigned int roundSize(unsigned int size){
-	
-	int x=1;
-	while(x<size)
+	unsigned int x=1;
+	while(x<size){
 		x*=2;
+	}
 
 	return x;	
-
 
 }
 
@@ -44,8 +43,9 @@ static uint8_t splitBlock(MemoryBlock* block,unsigned int sz){
 	split->base_address=(char*)split+HEADER_SIZE;
 	split->allocated=1;
 	split->status=0;
+	split->n=block->n;
 	memset(split->base_address,0,carry);
-
+	block->n=split;
 		
 	
 	return 1;
@@ -55,8 +55,10 @@ static uint8_t splitBlock(MemoryBlock* block,unsigned int sz){
 
 extern void *myalloc(unsigned int sz)
 {
-	// check requested size != 0 and < RESERVED_MEMORY_SIZE
-	MemoryBlock *block = (MemoryBlock *)absoluteBase; // might be fixed?
+	static long total_allocated_bytes=0;
+	if(RESERVED_MEMORY_SIZE-total_allocated_bytes-HEADER_SIZE<roundSize(sz))
+		return NULL;
+	MemoryBlock *block = (MemoryBlock *)absoluteBase; 
 	if (init)
 	{
 		block->status = 1;
@@ -66,6 +68,7 @@ extern void *myalloc(unsigned int sz)
 		block->n = NULL;
 		memset(block->base_address, 0, sz);
 		init = false;
+		total_allocated_bytes+=HEADER_SIZE+roundSize(sz);
 		return block->base_address;
 	}
 	
@@ -79,6 +82,7 @@ extern void *myalloc(unsigned int sz)
 
 			block->status=1;
 			splitBlock(block,sz);
+			total_allocated_bytes+=HEADER_SIZE+roundSize(sz);
 			return block->base_address;
 		}
 
@@ -101,6 +105,27 @@ extern void *myalloc(unsigned int sz)
 
 	return newBlock->base_address;
 }
+
+extern void dumpHeap(){
+	MemoryBlock* heapBlock=(MemoryBlock*)absoluteBase;
+	int count=1;
+	while(heapBlock){
+		printf("-----------------Block %i----------------------\n",count);
+
+		printf("Status: %i\n",heapBlock->status);
+		printf("Size: %u\n",heapBlock->size);
+		printf("address: 0x%08X",heapBlock->base_address);
+		printf("Reference count: %i\n",heapBlock->refC);
+		count++;
+		heapBlock=heapBlock->n;
+
+
+	}
+	
+	
+
+}
+
 
 extern uint8_t myfree(void *ptr)
 {

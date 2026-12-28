@@ -1,0 +1,54 @@
+[   __ __ __ __   ]
+
+
+NOTES.txt
+
+global statc arry of allocated blocks with pre determned size 
+
+alloctedBlock {
+	address
+	size
+}
+
+
+mem_block {
+
+
+  adjacentfreeSpace ->null/add
+}
+
+// coool solution i think
+
+free might destroy the whole memory  and set 0 with memset inlcuding headers
+
+then we jump to previous before destroying
+
+updating previous block -> next with null or next  of destroyed one
+
+update closest free mem within previous block pointer
+
+with this we loop through list searching for free buffers in the middle. if not found 
+
+each mem block stores info about possible adjacent free memory.
+
+
+so  for each allocation we  have to loop through all memory blocks? (bad)
+
+what if i store list of freed memory blocks with {addrr,max_size}
+faster to  look up.
+
+
+heap_start{
+ first memory_block
+ first region_free
+}
+
+
+memory_block <-----> memory_block 
+
+freedRegion <-----> freedRegon 
+
+pros:no need for external array list
+cons: slightly slow for memory allocation
+
+
