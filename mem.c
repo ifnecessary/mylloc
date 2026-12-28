@@ -22,10 +22,24 @@ static unsigned int roundSize(unsigned int size){
 }
 
 
-static void splitBlock(MemoryBlock* block){
+// problem:
+// if big chunk of memory (256 bytes) is freed and then 4 byte is allocated
+// 4 byte will fit into that 256 byte MemoryBlock and gets rounded to 256 bytes which is waste of 252 bytes
+// when allocating memory can be splted into chunk. 4 byte for current data 252 for future
+// only round allocated bytes size when remaining bytes is less than 4.
 
-
-
+static uint8_t splitBlock(MemoryBlock* block,unsigned int sz){
+	
+	unsigned int og_sz=block->size;
+	
+	block->size=sz;
+	
+	// how many bytes left for raw allocation excludng size of headers
+	unsigned int carry=og_sz-(sz+HEADER_SIZE);
+	
+	
+	
+	return 1;
 
 }
 
@@ -78,12 +92,16 @@ extern void *myalloc(unsigned int sz)
 	return newBlock->base_address;
 }
 
-extern void myfree(void *ptr)
+extern uint8_t myfree(void *ptr)
 {
 
 	MemoryBlock *block = (MemoryBlock *)((uint64_t)(ptr)-HEADER_SIZE);
+	if(block->refC > 1)
+		return 0;
 	block->status = 0;
+	block->refC=0;
 	memset(block->base_address, 0, block->size);
+	return 1;
 };
 
 int main(void)
