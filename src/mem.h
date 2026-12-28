@@ -11,6 +11,7 @@ typedef struct MemoryBlock
     unsigned int size; // raw size
     char *base_address;
     struct MemoryBlock *n;
+    int refC;
 } MemoryBlock;
 
 #define HEADER_SIZE (sizeof(MemoryBlock))
@@ -18,5 +19,5 @@ typedef struct MemoryBlock
 static bool init = true;
 static void *absoluteBase;
 void *myalloc(unsigned int);
-void myfree(void *);
+uint8_t myfree(void *);
 void getRef(void *);

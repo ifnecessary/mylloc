@@ -47,6 +47,7 @@ static uint8_t splitBlock(MemoryBlock* block,unsigned int sz){
 	memset(split->base_address,0,carry);
 
 		
+	
 	return 1;
 
 }
@@ -113,11 +114,11 @@ extern uint8_t myfree(void *ptr)
 	return 1;
 };
 
-int main(void)
+void __attribute__((constructor)) on_load()
 {
 	absoluteBase = mmap(NULL, RESERVED_MEMORY_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 
 
-
-	return 0;
 }
+
+
